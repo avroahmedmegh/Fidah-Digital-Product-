@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Fidah Digital Product</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      margin: 20px;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .download {
+      background: #22c55e;
+      color: white;
+    }
+
+    .delete {
+      background: red;
+      color: white;
+    }
+
+    .admin {
+      background: #38bdf8;
+      color: black;
+    }
+
+    input {
+      padding: 10px;
+      margin: 5px;
+      width: 80%;
+    }
+
+    #adminPanel {
+      display: none;
+      margin-top: 30px;
+      border-top: 2px solid white;
+      padding-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🔥 Fidah Digital Product</h1>
+
+<button class="admin" onclick="toggleAdmin()">Admin Panel</button>
+
+<div id="products"></div>
+
+<div id="adminPanel">
+  <h2>Add Product</h2>
+
+  <input id="name" placeholder="Product Name"><br>
+  <input id="desc" placeholder="Description"><br>
+  <input id="link" placeholder="Download Link (PDF/ZIP)"><br>
+
+  <button onclick="addProduct()">Add Product</button>
+
+  <h2>Manage Products</h2>
+  <div id="list"></div>
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+
+function renderProducts() {
+  let container = document.getElementById("products");
+  container.innerHTML = "";
+
+  products.forEach((p) => {
+    let div = document.createElement("div");
+    div.className = "card";
+
+    div.innerHTML = `
+      <h2>${p.name}</h2>
+      <p>${p.desc}</p>
+      <a href="${p.link}" download>
+        <button class="download">Download</button>
+      </a>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+function renderAdmin() {
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  products.forEach((p, i) => {
+    let div = document.createElement("div");
+
+    div.innerHTML = `
+      <p>${p.name}</p>
+      <button class="delete" onclick="removeProduct(${i})">Delete</button>
+    `;
+
+    list.appendChild(div);
+  });
+}
+
+function addProduct() {
+  let name = document.getElementById("name").value;
+  let desc = document.getElementById("desc").value;
+  let link = document.getElementById("link").value;
+
+  if (!name || !link) {
+    alert("Fill name & link");
+    return;
+  }
+
+  products.push({ name, desc, link });
+  localStorage.setItem("products", JSON.stringify(products));
+
+  renderProducts();
+  renderAdmin();
+}
+
+function removeProduct(i) {
+  products.splice(i, 1);
+  localStorage.setItem("products", JSON.stringify(products));
+
+  renderProducts();
+  renderAdmin();
+}
+
+function toggleAdmin() {
+  let panel = document.getElementById("adminPanel");
+  panel.style.display = panel.style.display === "none" ? "block" : "none";
+}
+
+renderProducts();
+renderAdmin();
+</script>
+
+</body>
+</html>
